@@ -10,7 +10,7 @@ repo        = "https://github.com/HuxerUI/Lib-JSRuntime"
 [package.metadata.huxerui]
 library   = "HuxerUI::JSRuntime"
 name      = "jsruntime"
-id        = "org.huxerui.jsruntime"
+id        = "org.huxerui.lib.jsruntime"
 namespace = "huxerui::tsx"
 
 [dependencies]

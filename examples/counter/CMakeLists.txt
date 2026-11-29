@@ -29,6 +29,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/HuxerUITsx.cmake")
 huxerui_add_app(huxerui_tsx_counter
         SOURCES
             src/main.cpp
+        BUNDLE_NAME "Lib-JSRuntime Counter"
+        BUNDLE_IDENTIFIER "org.huxerui.lib.jsruntime.counter"
 )
 
 set(HUXERUI_TSX_COUNTER_BUNDLE "${CMAKE_CURRENT_BINARY_DIR}/app.js")

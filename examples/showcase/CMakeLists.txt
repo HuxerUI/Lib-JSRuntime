@@ -55,6 +55,8 @@ set(HUXERUI_TSX_SHOWCASE_BUNDLE "${CMAKE_CURRENT_BINARY_DIR}/app.js")
 huxerui_add_app(huxerui_tsx_showcase
         SOURCES
             src/main.cpp
+        BUNDLE_NAME "Lib-JSRuntime Showcase"
+        BUNDLE_IDENTIFIER "org.huxerui.lib.jsruntime.showcase"
 )
 
 huxerui_tsx_bundle("${HUXERUI_TSX_SHOWCASE_BUNDLE}"
