@@ -476,7 +476,7 @@ quickjs::Value RuntimeImpl::HostFetch(
           if (!value.Succeeded()) {
             continue;
           }
-          const auto text = value.Value().ToString();
+          const auto text = value->ToString();
           if (text.Succeeded()) {
             request.headers.push_back(huxerui::HttpHeader{name, text.Value()});
           }
@@ -501,11 +501,11 @@ quickjs::Value RuntimeImpl::HostFetch(
             co_return;
           }
           if (auto text = context->NewString(result.Error().message); text.Succeeded()) {
-            static_cast<void>(object.Value().SetProperty("message", text.Value()));
+            static_cast<void>(object->SetProperty("message", text.Value()));
           }
           if (auto text = context->NewString(HttpErrorName(result.Error().code));
               text.Succeeded()) {
-            static_cast<void>(object.Value().SetProperty("code", text.Value()));
+            static_cast<void>(object->SetProperty("code", text.Value()));
           }
           RejectWithValue(*context, reject, object.Value());
           co_return;
@@ -528,7 +528,7 @@ quickjs::Value RuntimeImpl::HostFetch(
         if (headers.Succeeded()) {
           for (const auto& header : response.headers) {
             if (auto text = context->NewString(header.value); text.Succeeded()) {
-              static_cast<void>(headers.Value().SetProperty(header.name, text.Value()));
+              static_cast<void>(headers->SetProperty(header.name, text.Value()));
             }
           }
           static_cast<void>(target.SetProperty("headers", headers.Value()));

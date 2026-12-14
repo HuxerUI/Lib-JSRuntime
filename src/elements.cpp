@@ -473,7 +473,7 @@ View BuildComboBox(RuntimeImpl& runtime, const quickjs::Value& props) {
         if (!element.Succeeded()) {
           continue;
         }
-        const auto text = element.Value().ToString();
+        const auto text = element->ToString();
         if (text.Succeeded()) {
           suggestions.push_back(text.Value());
         }
@@ -716,7 +716,7 @@ View BuildSplitLayout(RuntimeImpl& runtime, const quickjs::Value& props) {
               SetOptionalFrameValue(impl->Context(), frame.Value(), "maxHeight", changes[index].frame.max_height);
               static_cast<void>(object.SetProperty("frame", frame.Value()));
             }
-            static_cast<void>(array.Value().SetElement(
+            static_cast<void>(array->SetElement(
                 static_cast<std::uint32_t>(index),
                 object
             ));
@@ -1000,7 +1000,7 @@ std::vector<StringVariant> StringListProperty(const quickjs::Value& props, std::
     if (!element.Succeeded()) {
       continue;
     }
-    const auto text = element.Value().ToString();
+    const auto text = element->ToString();
     if (text.Succeeded()) {
       output.emplace_back(text.Value());
     }
@@ -1150,7 +1150,7 @@ View BuildVirtualGrid(RuntimeImpl& runtime, const quickjs::Value& props) {
         if (!span.Succeeded()) {
           continue;
         }
-        const auto number = span.Value().ToNumber();
+        const auto number = span->ToNumber();
         if (number.Succeeded() && std::isfinite(number.Value())) {
           values.push_back(static_cast<std::size_t>(std::max(1.0, number.Value())));
         }
@@ -1215,7 +1215,7 @@ View BuildNavigationBar(RuntimeImpl& runtime, const quickjs::Value& props) {
   items.reserve(static_cast<std::size_t>(length.Value()));
   for (std::int64_t index = 0; index < length.Value(); ++index) {
     const auto value = items_value->GetElement(static_cast<std::uint32_t>(index));
-    if (!value.Succeeded() || !value.Value().IsObject()) {
+    if (!value.Succeeded() || !value->IsObject()) {
       continue;
     }
     const auto label_value = Property(value.Value(), "label");

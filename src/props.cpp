@@ -171,7 +171,7 @@ std::optional<double> ElementNumber(const quickjs::Value& value, std::uint32_t i
   if (!element.Succeeded()) {
     return std::nullopt;
   }
-  const auto number = element.Value().ToNumber();
+  const auto number = element->ToNumber();
   if (!number.Succeeded() || !std::isfinite(number.Value())) {
     return std::nullopt;
   }
@@ -319,7 +319,7 @@ std::optional<quickjs::Value> Property(const quickjs::Value& object, std::string
     return std::nullopt;
   }
   auto result = object.GetProperty(name);
-  if (!result.Succeeded() || result.Value().IsUndefined()) {
+  if (!result.Succeeded() || result->IsUndefined()) {
     return std::nullopt;
   }
   return result.Value();
@@ -761,7 +761,7 @@ quickjs::Result<quickjs::Value> MakeFileDropOffer(
     return object;
   }
   if (offer.item_count) {
-    static_cast<void>(object.Value().SetProperty(
+    static_cast<void>(object->SetProperty(
         "count",
         context.Number(static_cast<double>(*offer.item_count))
     ));
@@ -771,13 +771,13 @@ quickjs::Result<quickjs::Value> MakeFileDropOffer(
     for (std::size_t index = 0; index < offer.content_types.size(); ++index) {
       const auto text = context.NewString(offer.content_types[index]);
       if (text.Succeeded()) {
-        static_cast<void>(types.Value().SetElement(
+        static_cast<void>(types->SetElement(
             static_cast<std::uint32_t>(index),
             text.Value()
         ));
       }
     }
-    static_cast<void>(object.Value().SetProperty("contentTypes", types.Value()));
+    static_cast<void>(object->SetProperty("contentTypes", types.Value()));
   }
   return object;
 }
@@ -790,13 +790,13 @@ quickjs::Result<quickjs::Value> MakeFileDropEvent(
   if (!object.Succeeded()) {
     return object;
   }
-  static_cast<void>(object.Value().SetProperty("x", context.Number(event.position.x)));
-  static_cast<void>(object.Value().SetProperty("y", context.Number(event.position.y)));
-  static_cast<void>(object.Value().SetProperty(
+  static_cast<void>(object->SetProperty("x", context.Number(event.position.x)));
+  static_cast<void>(object->SetProperty("y", context.Number(event.position.y)));
+  static_cast<void>(object->SetProperty(
       "windowX",
       context.Number(event.window_position.x)
   ));
-  static_cast<void>(object.Value().SetProperty(
+  static_cast<void>(object->SetProperty(
       "windowY",
       context.Number(event.window_position.y)
   ));
@@ -812,29 +812,29 @@ quickjs::Result<quickjs::Value> MakeFileReferenceValue(
     return object;
   }
   if (const auto text = context.NewString(reference.Name()); text.Succeeded()) {
-    static_cast<void>(object.Value().SetProperty("name", text.Value()));
+    static_cast<void>(object->SetProperty("name", text.Value()));
   }
   if (const auto size = reference.Size()) {
-    static_cast<void>(object.Value().SetProperty(
+    static_cast<void>(object->SetProperty(
         "size",
         context.Number(static_cast<double>(*size))
     ));
   }
   if (const auto content_type = reference.ContentType()) {
     if (const auto text = context.NewString(*content_type); text.Succeeded()) {
-      static_cast<void>(object.Value().SetProperty("contentType", text.Value()));
+      static_cast<void>(object->SetProperty("contentType", text.Value()));
     }
   }
-  static_cast<void>(object.Value().SetProperty(
+  static_cast<void>(object->SetProperty(
       "canWrite",
       context.Boolean(reference.CanWrite())
   ));
   if (const auto text = context.NewString(FileTypeName(reference.Type())); text.Succeeded()) {
-    static_cast<void>(object.Value().SetProperty("type", text.Value()));
+    static_cast<void>(object->SetProperty("type", text.Value()));
   }
   if (const auto file = reference.AsFile()) {
     if (const auto text = context.NewString(file->Path()); text.Succeeded()) {
-      static_cast<void>(object.Value().SetProperty("path", text.Value()));
+      static_cast<void>(object->SetProperty("path", text.Value()));
     }
   }
   return object;
@@ -851,7 +851,7 @@ quickjs::Result<quickjs::Value> MakeFileReferenceArray(
   for (std::size_t index = 0; index < references.size(); ++index) {
     const auto value = MakeFileReferenceValue(context, references[index]);
     if (value.Succeeded()) {
-      static_cast<void>(array.Value().SetElement(
+      static_cast<void>(array->SetElement(
           static_cast<std::uint32_t>(index),
           value.Value()
       ));
@@ -869,10 +869,10 @@ quickjs::Result<quickjs::Value> MakeIoErrorValue(
     return object;
   }
   if (const auto text = context.NewString(IoErrorName(error.code)); text.Succeeded()) {
-    static_cast<void>(object.Value().SetProperty("code", text.Value()));
+    static_cast<void>(object->SetProperty("code", text.Value()));
   }
   if (const auto text = context.NewString(error.message); text.Succeeded()) {
-    static_cast<void>(object.Value().SetProperty("message", text.Value()));
+    static_cast<void>(object->SetProperty("message", text.Value()));
   }
   return object;
 }
@@ -907,7 +907,7 @@ std::optional<FileDropOptions> FileDropOptionsFromProps(const quickjs::Value& pr
       if (!element.Succeeded()) {
         continue;
       }
-      const auto text = element.Value().ToString();
+      const auto text = element->ToString();
       if (text.Succeeded()) {
         output.push_back(text.Value());
       }
@@ -1028,8 +1028,8 @@ std::optional<Point> PointValue(const quickjs::Value& value) {
   if (!x.Succeeded() || !y.Succeeded()) {
     return std::nullopt;
   }
-  const auto x_number = x.Value().ToNumber();
-  const auto y_number = y.Value().ToNumber();
+  const auto x_number = x->ToNumber();
+  const auto y_number = y->ToNumber();
   if (!x_number.Succeeded() || !y_number.Succeeded()) {
     return std::nullopt;
   }

@@ -47,25 +47,25 @@ void EvaluateScripts(quickjs::Context& context) {
   {
     auto result = context.Evaluate("1 + 2");
     CHECK(result.Succeeded());
-    CHECK(result.Value().IsNumber());
-    CHECK(Unwrap(result.Value().ToNumber()) == 3.0);
+    CHECK(result->IsNumber());
+    CHECK(Unwrap(result->ToNumber()) == 3.0);
   }
   {
     auto result = context.Evaluate("'huxerui' + ':' + (6 * 7)");
     CHECK(result.Succeeded());
-    CHECK(Unwrap(result.Value().ToString()) == "huxerui:42");
+    CHECK(Unwrap(result->ToString()) == "huxerui:42");
   }
   {
     auto result = context.Evaluate("undefined");
     CHECK(result.Succeeded());
-    CHECK(result.Value().IsUndefined());
-    CHECK(Unwrap(result.Value().ToString()) == "undefined");
+    CHECK(result->IsUndefined());
+    CHECK(Unwrap(result->ToString()) == "undefined");
   }
   {
     auto result = context.Evaluate("({ answer: 42, nested: { ok: true } })");
     CHECK(result.Succeeded());
-    CHECK(Unwrap(result.Value().ToJson()) == R"({"answer":42,"nested":{"ok":true}})");
-    CHECK(Unwrap(result.Value().ToJson("  ")) == "{\n  \"answer\": 42,\n  \"nested\": {\n    \"ok\": true\n  }\n}");
+    CHECK(Unwrap(result->ToJson()) == R"({"answer":42,"nested":{"ok":true}})");
+    CHECK(Unwrap(result->ToJson("  ")) == "{\n  \"answer\": 42,\n  \"nested\": {\n    \"ok\": true\n  }\n}");
   }
 }
 
@@ -181,8 +181,7 @@ void ValuesAndEquality(quickjs::Context& context) {
     auto function = Unwrap(context.Evaluate("(a, b) => a * b"));
     CHECK(function.IsFunction());
     CHECK(Unwrap(function.Call(std::vector<quickjs::Value>{context.Number(6), context.Number(7)})
-                     .Value()
-                     .ToInt32())
+                     ->ToInt32())
           == 42);
   }
 }
@@ -206,7 +205,7 @@ void Promises(quickjs::Context& context) {
   {
     auto result = context.Evaluate("Promise.resolve(5)");
     CHECK(result.Succeeded());
-    CHECK(result.Value().IsPromise());
+    CHECK(result->IsPromise());
   }
   {
     quickjs::EvaluateOptions options;
@@ -235,7 +234,7 @@ void Promises(quickjs::Context& context) {
     options.await_promise = true;
     auto result = context.Evaluate("Promise.resolve(9)", "<await>", options);
     CHECK(result.Succeeded());
-    CHECK(Unwrap(result.Value().ToNumber()) == 9.0);
+    CHECK(Unwrap(result->ToNumber()) == 9.0);
   }
   {
     quickjs::EvaluateOptions options;

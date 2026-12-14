@@ -208,8 +208,8 @@ std::uint64_t FunctionKey(const quickjs::Value& function) {
 std::string FunctionName(const quickjs::Value& function) {
   const auto name = function.GetProperty("name");
   if (name.Succeeded()) {
-    const auto text = name.Value().ToString();
-    if (text.Succeeded() && !text.Value().empty()) {
+    const auto text = name->ToString();
+    if (text.Succeeded() && !text->empty()) {
       return text.Value();
     }
   }
@@ -295,7 +295,7 @@ std::vector<huxerui::MenuEntry> BuildMenuEntries(
   entries.reserve(static_cast<std::size_t>(length.Value()));
   for (std::int64_t index = 0; index < length.Value(); ++index) {
     const auto value = entries_value.GetElement(static_cast<std::uint32_t>(index));
-    if (!value.Succeeded() || !value.Value().IsObject()) {
+    if (!value.Succeeded() || !value->IsObject()) {
       continue;
     }
     if (BoolProperty(value.Value(), "section").value_or(false)) {
@@ -797,7 +797,7 @@ bool RuntimeImpl::InvokeDecisionHandler(
     ReportError(phase, "event handler", result.Error(), component_stack);
     return false;
   }
-  const auto truthy = result.Value().ToBoolean();
+  const auto truthy = result->ToBoolean();
   return truthy.Succeeded() && truthy.Value();
 }
 
@@ -894,7 +894,7 @@ quickjs::Value RuntimeImpl::HostUseRef(quickjs::Context& owner, std::span<const 
       throw std::runtime_error(object.Error().Message());
     }
     const quickjs::Value initial = arguments.empty() ? owner.Undefined() : arguments[0];
-    auto assigned = object.Value().SetProperty("current", initial);
+    auto assigned = object->SetProperty("current", initial);
     if (!assigned.Succeeded()) {
       throw std::runtime_error(assigned.Error().Message());
     }
@@ -1246,7 +1246,7 @@ quickjs::Value RuntimeImpl::HostShowToast(
     return owner.Number(0.0);
   }
   const auto message = arguments[1].ToString();
-  if (!message.Succeeded() || message.Value().empty()) {
+  if (!message.Succeeded() || message->empty()) {
     return owner.Number(0.0);
   }
   double duration = 2.0;
@@ -1548,7 +1548,7 @@ quickjs::Value RuntimeImpl::HostShowSnackBar(
     return owner.Number(0.0);
   }
   const auto message = arguments[1].ToString();
-  if (!message.Succeeded() || message.Value().empty()) {
+  if (!message.Succeeded() || message->empty()) {
     return owner.Number(0.0);
   }
   std::string action;
@@ -1797,14 +1797,14 @@ quickjs::Value RuntimeImpl::HostScrollMetrics(
   }
   const auto& controller = found->second;
   auto set = [&](std::string_view name, double value) {
-    static_cast<void>(object.Value().SetProperty(name, owner.Number(value)));
+    static_cast<void>(object->SetProperty(name, owner.Number(value)));
   };
   set("offset", static_cast<double>(controller.Offset()));
   set("maxOffset", static_cast<double>(controller.MaxOffset()));
   set("viewportExtent", static_cast<double>(controller.ViewportExtent()));
   set("contentExtent", static_cast<double>(controller.ContentExtent()));
   static_cast<void>(
-      object.Value().SetProperty("connected", owner.Boolean(controller.IsConnected()))
+      object->SetProperty("connected", owner.Boolean(controller.IsConnected()))
   );
   return object.Value();
 }
@@ -1928,7 +1928,7 @@ quickjs::Result<void> RuntimeImpl::ReloadInternal(
   }
 
   const auto next_root = context_.Global("__huxerui_root");
-  if (!next_root.Succeeded() || next_root.Value().IsUndefined() || next_root.Value().IsNull()) {
+  if (!next_root.Succeeded() || next_root->IsUndefined() || next_root->IsNull()) {
     if (previous_root.Succeeded()) {
       static_cast<void>(context_.SetGlobal("__huxerui_root", previous_root.Value()));
     }
@@ -1946,7 +1946,7 @@ quickjs::Result<void> RuntimeImpl::ReloadInternal(
   }
 
   if (previous_root.Succeeded()) {
-    const auto same = next_root.Value().StrictEquals(previous_root.Value());
+    const auto same = next_root->StrictEquals(previous_root.Value());
     if (same.Succeeded() && same.Value()) {
       RestoreSourceMap(
           std::move(previous_map),
@@ -2037,7 +2037,7 @@ quickjs::Result<quickjs::Value> RuntimeImpl::Invoke(std::string_view global) {
     ReportError(DiagnosticPhase::Evaluation, "invoke", function.Error());
     return quickjs::Result<quickjs::Value>::Failure(function.Error());
   }
-  if (!function.Value().IsFunction()) {
+  if (!function->IsFunction()) {
     const quickjs::Error error{
         quickjs::ErrorCode::Type,
         "Global '" + std::string(global) + "' is not a function",
@@ -2046,7 +2046,7 @@ quickjs::Result<quickjs::Value> RuntimeImpl::Invoke(std::string_view global) {
     return quickjs::Result<quickjs::Value>::Failure(error);
   }
   OperationBudgetScope budget_scope(*budget, options.operation_time_limit);
-  const auto result = function.Value().Call();
+  const auto result = function->Call();
   if (!result.Succeeded()) {
     ReportError(DiagnosticPhase::Evaluation, "invoke " + std::string(global), result.Error());
   }

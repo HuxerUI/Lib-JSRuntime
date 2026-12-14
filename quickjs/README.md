@@ -95,7 +95,7 @@ int main() {
     return 1;
   }
 
-  auto number = result.Value().ToNumber();
+  auto number = result->ToNumber();
   if (number.Succeeded()) {
     std::printf("%.0f\n", number.Value());
   }
@@ -138,16 +138,16 @@ if (!object.Succeeded()) {
   return;
 }
 
-object.Value().SetProperty("name", context.Undefined());
+object->SetProperty("name", context.Undefined());
 
 auto name = context.NewString("Ada");
 if (name.Succeeded()) {
-  object.Value().SetProperty("name", name.Value());
+  object->SetProperty("name", name.Value());
 }
 
-auto json = object.Value().ToJson("  ");
+auto json = object->ToJson("  ");
 if (json.Succeeded()) {
-  std::puts(json.Value().c_str());
+  std::puts(json->c_str());
 }
 ```
 
@@ -238,7 +238,7 @@ options.await_promise = true;
 
 auto result = context.Evaluate("Promise.resolve(42)", "<eval>", options);
 if (result.Succeeded()) {
-  const double value = result.Value().ToNumber().Value();
+  const double value = result->ToNumber().Value();
 }
 ```
 

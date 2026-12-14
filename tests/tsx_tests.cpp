@@ -207,7 +207,7 @@ void Effects() {
       if (!result.Succeeded()) {
         return -1.0;
       }
-      const auto number = result.Value().ToNumber();
+      const auto number = result->ToNumber();
       return number.Succeeded() ? number.Value() : -1.0;
     };
     Check(read("globalThis.__effect_runs") == 1.0, "effect should run once after mount");
@@ -306,7 +306,7 @@ void MemoAndRefs() {
       if (!result.Succeeded()) {
         return -1.0;
       }
-      const auto number = result.Value().ToNumber();
+      const auto number = result->ToNumber();
       return number.Succeeded() ? number.Value() : -1.0;
     };
     Check(ui.Find(testing::UiSelector::Text("Doubled: 0")).Exists(), "memo should start at zero");
