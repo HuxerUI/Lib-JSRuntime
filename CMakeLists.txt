@@ -11,9 +11,6 @@ endif ()
 project(huxerui_jsruntime VERSION 0.1.1 LANGUAGES NONE)
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/HuxerUIProject.cmake")
-if (HUXERUI_PROJECT_PLAN_ONLY)
-    return()
-endif ()
 
 # QuickJS is compiled into HuxerUI::TSX itself. There is no separately built
 # engine library and no sibling Lib-QuickJS checkout.
@@ -66,6 +63,10 @@ list(APPEND LIBRARY_SOURCE_FILES ${HUXERUI_QUICKJS_ENGINE_SOURCES})
 huxerui_add_library(huxerui_tsx
         SOURCES
             ${LIBRARY_SOURCE_FILES}
+        PUBLIC_INCLUDES
+            "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+            "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/quickjs/include>"
+            "$<INSTALL_INTERFACE:include>"
 )
 add_library(HuxerUI::TSX ALIAS huxerui_tsx)
 add_library(HuxerUI::JSRuntime ALIAS huxerui_tsx)
@@ -77,11 +78,6 @@ if (HUXERUI_LIBRARY_GRAPH_ONLY)
     return()
 endif ()
 
-target_include_directories(huxerui_tsx PUBLIC
-        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/quickjs/include>"
-        "$<INSTALL_INTERFACE:include>"
-)
 target_include_directories(huxerui_tsx PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
         "${HUXERUI_TSX_GENERATED_DIR}"

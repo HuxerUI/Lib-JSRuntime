@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lib-JSRuntime Preview
+Exec=huxerui_tsx_preview
+Icon=huxerui_tsx_preview
+Categories=Utility;
+Terminal=false

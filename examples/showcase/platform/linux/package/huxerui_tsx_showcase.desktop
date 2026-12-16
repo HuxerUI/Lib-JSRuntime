@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lib-JSRuntime Showcase
+Exec=huxerui_tsx_showcase
+Icon=huxerui_tsx_showcase
+Categories=Utility;
+Terminal=false

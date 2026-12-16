@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lib-JSRuntime Counter
+Exec=huxerui_tsx_counter
+Icon=huxerui_tsx_counter
+Categories=Utility;
+Terminal=false

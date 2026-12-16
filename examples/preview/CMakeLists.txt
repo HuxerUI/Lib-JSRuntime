@@ -1,27 +1,33 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(huxerui_tsx_preview LANGUAGES CXX)
+# CMake initializes Apple deployment defaults during the first project() call.
+# Explicit settings and toolchains retain ownership of their target platform.
+if (CMAKE_HOST_APPLE AND (NOT CMAKE_SYSTEM_NAME OR CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+        AND NOT CMAKE_TOOLCHAIN_FILE AND "$ENV{CMAKE_TOOLCHAIN_FILE}" STREQUAL ""
+        AND NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET AND "$ENV{MACOSX_DEPLOYMENT_TARGET}" STREQUAL "")
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS deployment target")
+endif ()
 
-if (NOT TARGET HuxerUI::huxerui AND NOT TARGET HuxerUI::huxerui_static)
-    if (NOT HUXERUI_HOME)
-        set(HUXERUI_HOME "$ENV{HUXERUI_HOME}" CACHE PATH "HuxerUI SDK or source directory")
-    endif ()
-    if (HUXERUI_HOME AND EXISTS "${HUXERUI_HOME}/CMakeLists.txt"
-            AND EXISTS "${HUXERUI_HOME}/include/huxerui/huxerui.h")
-        set(HUXERUI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-        set(HUXERUI_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-        set(HUXERUI_BUILD_SHARED OFF CACHE BOOL "" FORCE)
-        set(HUXERUI_BUILD_STATIC ON CACHE BOOL "" FORCE)
-        add_subdirectory("${HUXERUI_HOME}" "${CMAKE_BINARY_DIR}/huxerui-sdk" EXCLUDE_FROM_ALL)
-    elseif (HUXERUI_HOME)
-        find_package(HuxerUI CONFIG REQUIRED
-                PATHS "${HUXERUI_HOME}"
-                NO_DEFAULT_PATH
-                NO_CMAKE_FIND_ROOT_PATH
-        )
-    else ()
-        find_package(HuxerUI CONFIG REQUIRED)
-    endif ()
+project(huxerui_tsx_preview VERSION 0.1.0 LANGUAGES NONE)
+
+include("${CMAKE_CURRENT_SOURCE_DIR}/HuxerUIProject.cmake")
+
+huxerui_add_app(huxerui_tsx_preview
+        SOURCES
+            src/main.cpp
+        BUNDLE_NAME "Lib-JSRuntime Preview"
+        BUNDLE_IDENTIFIER "org.huxerui.lib.jsruntime.preview"
+)
+
+huxerui_configure_project_app(huxerui_tsx_preview)
+
+huxerui_use_library(huxerui_tsx_preview
+        TARGET HuxerUI::TSX
+        PATH "${CMAKE_CURRENT_SOURCE_DIR}/../.."
+)
+
+if (HUXERUI_LIBRARY_GRAPH_ONLY)
+    return()
 endif ()
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/HuxerUITsx.cmake")
@@ -52,13 +58,6 @@ get_filename_component(HUXERUI_TSX_PREVIEW_ESBUILD
 set(HUXERUI_TSX_PREVIEW_ENTRY "${CMAKE_CURRENT_SOURCE_DIR}/src/App.tsx")
 set(HUXERUI_TSX_PREVIEW_BUNDLE "${CMAKE_CURRENT_BINARY_DIR}/app.js")
 
-huxerui_add_app(huxerui_tsx_preview
-        SOURCES
-            src/main.cpp
-        BUNDLE_NAME "Lib-JSRuntime Preview"
-        BUNDLE_IDENTIFIER "org.huxerui.lib.jsruntime.preview"
-)
-
 huxerui_tsx_bundle("${HUXERUI_TSX_PREVIEW_BUNDLE}"
         ENTRY "${HUXERUI_TSX_PREVIEW_ENTRY}"
         ESBUILD "${HUXERUI_TSX_PREVIEW_ESBUILD}"
@@ -71,11 +70,6 @@ add_dependencies(huxerui_tsx_preview huxerui_tsx_preview_bundle)
 
 target_compile_definitions(huxerui_tsx_preview PRIVATE
         HUXERUI_TSX_BUNDLE_PATH="${HUXERUI_TSX_PREVIEW_BUNDLE}"
-)
-
-huxerui_use_library(huxerui_tsx_preview
-        TARGET HuxerUI::TSX
-        PATH "${CMAKE_CURRENT_SOURCE_DIR}/../.."
 )
 
 # Separate watcher target. esbuild rebuilds app.js on every TSX save; the app
