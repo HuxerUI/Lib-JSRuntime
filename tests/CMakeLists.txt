@@ -23,7 +23,7 @@ target_link_libraries(huxerui_tsx_tests PRIVATE
 )
 
 if (MSVC)
-    target_compile_options(huxerui_tsx_tests PRIVATE /UNDEBUG)
+    target_compile_options(huxerui_tsx_tests PRIVATE /UNDEBUG /utf-8)
 else ()
     target_compile_options(huxerui_tsx_tests PRIVATE -UNDEBUG)
 endif ()

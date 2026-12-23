@@ -2,14 +2,13 @@
 #include "props.h"
 
 #include <huxerui/app.h>
-#include <huxerui/clipboard.h>
 #include <huxerui/http.h>
 #include <huxerui/task.h>
+#include <huxerui/transfer.h>
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <cstring>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -458,10 +457,7 @@ quickjs::Value RuntimeImpl::HostFetch(
       request.method = *method;
     }
     if (const auto body = StringProperty(*options, "body")) {
-      request.body.resize(body->size());
-      if (!body->empty()) {
-        std::memcpy(request.body.data(), body->data(), body->size());
-      }
+      request.body = *body;
     }
     if (const auto timeout = NumberProperty(*options, "timeout");
         timeout && std::isfinite(*timeout) && *timeout > 0.0) {
@@ -512,21 +508,45 @@ quickjs::Value RuntimeImpl::HostFetch(
         }
 
         auto response = std::move(result).Value();
+        auto body_result = co_await response.ReadBytesAsync();
+        if (!body_result.Succeeded()) {
+          auto object = context->NewObject();
+          if (!object.Succeeded()) {
+            RejectWithString(*context, reject, body_result.Error().message);
+            co_return;
+          }
+          if (auto text = context->NewString(body_result.Error().message); text.Succeeded()) {
+            static_cast<void>(object->SetProperty("message", text.Value()));
+          }
+          const char* code =
+              body_result.Error().code == huxerui::IoErrorCode::Timeout
+                  ? "timeout"
+                  : (body_result.Error().code == huxerui::IoErrorCode::Unsupported
+                         ? "unsupported"
+                         : "transport");
+          if (auto text = context->NewString(code); text.Succeeded()) {
+            static_cast<void>(object->SetProperty("code", text.Value()));
+          }
+          RejectWithValue(*context, reject, object.Value());
+          co_return;
+        }
+        const auto& bytes = body_result.Value();
+
         auto object = context->NewObject();
         if (!object.Succeeded()) {
           RejectWithString(*context, reject, "Could not allocate HTTP response");
           co_return;
         }
         auto& target = object.Value();
-        if (auto text = context->NewString(response.url); text.Succeeded()) {
+        if (auto text = context->NewString(response.Url()); text.Succeeded()) {
           static_cast<void>(target.SetProperty("url", text.Value()));
         }
         static_cast<void>(
-            target.SetProperty("status", context->Number(response.status_code))
+            target.SetProperty("status", context->Number(response.StatusCode()))
         );
         auto headers = context->NewObject();
         if (headers.Succeeded()) {
-          for (const auto& header : response.headers) {
+          for (const auto& header : response.Headers()) {
             if (auto text = context->NewString(header.value); text.Succeeded()) {
               static_cast<void>(headers->SetProperty(header.name, text.Value()));
             }
@@ -534,10 +554,10 @@ quickjs::Value RuntimeImpl::HostFetch(
           static_cast<void>(target.SetProperty("headers", headers.Value()));
         }
         std::string body;
-        if (!response.body.empty()) {
+        if (!bytes.empty()) {
           body.assign(
-              reinterpret_cast<const char*>(response.body.data()),
-              response.body.size()
+              reinterpret_cast<const char*>(bytes.data()),
+              bytes.size()
           );
         }
         if (auto text = context->NewString(body); text.Succeeded()) {
@@ -545,7 +565,7 @@ quickjs::Value RuntimeImpl::HostFetch(
         }
         static_cast<void>(target.SetProperty(
             "byteLength",
-            context->Number(static_cast<double>(response.body.size()))
+            context->Number(static_cast<double>(bytes.size()))
         ));
         ResolveWithValue(*context, resolve, target);
       } catch (const std::exception& error) {

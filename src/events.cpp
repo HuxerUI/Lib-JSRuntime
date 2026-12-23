@@ -86,8 +86,36 @@ const char* DeviceName(PointerDeviceKind device) noexcept {
       return "touch";
     case PointerDeviceKind::Pen:
       return "pen";
+    case PointerDeviceKind::Trackpad:
+      return "trackpad";
   }
   return "mouse";
+}
+
+const char* ScrollKindName(ScrollInputKind kind) noexcept {
+  switch (kind) {
+    case ScrollInputKind::Wheel:
+      return "wheel";
+    case ScrollInputKind::Gesture:
+      return "gesture";
+    case ScrollInputKind::Momentum:
+      return "momentum";
+  }
+  return "wheel";
+}
+
+const char* ScrollPhaseName(ScrollPhase phase) noexcept {
+  switch (phase) {
+    case ScrollPhase::Begin:
+      return "begin";
+    case ScrollPhase::Update:
+      return "update";
+    case ScrollPhase::End:
+      return "end";
+    case ScrollPhase::Cancel:
+      return "cancel";
+  }
+  return "update";
 }
 
 const char* HoverTypeName(HoverEventType type) noexcept {
@@ -487,6 +515,13 @@ Value MakeScrollEvent(Context& context, const ScrollInputEvent& event) {
   SetNumber(context, object, "y", static_cast<double>(event.position.y));
   SetNumber(context, object, "deltaX", static_cast<double>(event.delta_x));
   SetNumber(context, object, "deltaY", static_cast<double>(event.delta_y));
+  SetString(context, object, "kind", ScrollKindName(event.kind));
+  SetString(context, object, "phase", ScrollPhaseName(event.phase));
+  auto velocity = ObjectValue(context);
+  SetNumber(context, velocity, "x", static_cast<double>(event.release_velocity.x));
+  SetNumber(context, velocity, "y", static_cast<double>(event.release_velocity.y));
+  Set(object, "releaseVelocity", std::move(velocity));
+  SetBool(context, object, "platformMomentum", event.platform_momentum);
   Set(object, "modifiers", MakeModifiers(context, event.modifiers));
   return object;
 }

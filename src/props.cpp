@@ -11,7 +11,7 @@
 #include <utility>
 #include <variant>
 
-#include <huxerui/file_drop.h>
+#include <huxerui/external_drop.h>
 #include <huxerui/paint.h>
 
 namespace huxerui::tsx::detail {
@@ -752,9 +752,9 @@ const char* IoErrorName(IoErrorCode code) noexcept {
   return "io";
 }
 
-quickjs::Result<quickjs::Value> MakeFileDropOffer(
+quickjs::Result<quickjs::Value> MakeExternalDropOffer(
     quickjs::Context& context,
-    const FileDropOffer& offer
+    const ExternalDropOffer& offer
 ) {
   auto object = context.NewObject();
   if (!object.Succeeded()) {
@@ -782,9 +782,9 @@ quickjs::Result<quickjs::Value> MakeFileDropOffer(
   return object;
 }
 
-quickjs::Result<quickjs::Value> MakeFileDropEvent(
+quickjs::Result<quickjs::Value> MakeExternalDropEvent(
     quickjs::Context& context,
-    const FileDropEvent& event
+    const ExternalDropEvent& event
 ) {
   auto object = context.NewObject();
   if (!object.Succeeded()) {
@@ -1319,9 +1319,9 @@ View ApplyCommonProps(RuntimeImpl& runtime, View view, const quickjs::Value& pro
       view = std::move(view).On<FileDropEvents::Dropped>(
           [impl = &runtime, function = *handler, component](
               const std::vector<FileReference>& files,
-              const FileDropEvent& event) {
+              const ExternalDropEvent& event) {
             const auto array = MakeFileReferenceArray(impl->Context(), files);
-            const auto point = MakeFileDropEvent(impl->Context(), event);
+            const auto point = MakeExternalDropEvent(impl->Context(), event);
             if (array.Succeeded() && point.Succeeded()) {
               const quickjs::Value arguments[]{array.Value(), point.Value()};
               impl->InvokeHandler(
@@ -1338,10 +1338,10 @@ View ApplyCommonProps(RuntimeImpl& runtime, View view, const quickjs::Value& pro
         handler && handler->IsFunction()) {
       view = std::move(view).On<FileDropEvents::Entered>(
           [impl = &runtime, function = *handler, component](
-              const FileDropOffer& offer,
-              const FileDropEvent& event) {
-            const auto offer_value = MakeFileDropOffer(impl->Context(), offer);
-            const auto point = MakeFileDropEvent(impl->Context(), event);
+              const ExternalDropOffer& offer,
+              const ExternalDropEvent& event) {
+            const auto offer_value = MakeExternalDropOffer(impl->Context(), offer);
+            const auto point = MakeExternalDropEvent(impl->Context(), event);
             if (offer_value.Succeeded() && point.Succeeded()) {
               const quickjs::Value arguments[]{offer_value.Value(), point.Value()};
               impl->InvokeHandler(
@@ -1358,10 +1358,10 @@ View ApplyCommonProps(RuntimeImpl& runtime, View view, const quickjs::Value& pro
         handler && handler->IsFunction()) {
       view = std::move(view).On<FileDropEvents::Moved>(
           [impl = &runtime, function = *handler, component](
-              const FileDropOffer& offer,
-              const FileDropEvent& event) {
-            const auto offer_value = MakeFileDropOffer(impl->Context(), offer);
-            const auto point = MakeFileDropEvent(impl->Context(), event);
+              const ExternalDropOffer& offer,
+              const ExternalDropEvent& event) {
+            const auto offer_value = MakeExternalDropOffer(impl->Context(), offer);
+            const auto point = MakeExternalDropEvent(impl->Context(), event);
             if (offer_value.Succeeded() && point.Succeeded()) {
               const quickjs::Value arguments[]{offer_value.Value(), point.Value()};
               impl->InvokeHandler(
@@ -1378,10 +1378,10 @@ View ApplyCommonProps(RuntimeImpl& runtime, View view, const quickjs::Value& pro
         handler && handler->IsFunction()) {
       view = std::move(view).On<FileDropEvents::Exited>(
           [impl = &runtime, function = *handler, component](
-              const FileDropOffer& offer,
-              const FileDropEvent& event) {
-            const auto offer_value = MakeFileDropOffer(impl->Context(), offer);
-            const auto point = MakeFileDropEvent(impl->Context(), event);
+              const ExternalDropOffer& offer,
+              const ExternalDropEvent& event) {
+            const auto offer_value = MakeExternalDropOffer(impl->Context(), offer);
+            const auto point = MakeExternalDropEvent(impl->Context(), event);
             if (offer_value.Succeeded() && point.Succeeded()) {
               const quickjs::Value arguments[]{offer_value.Value(), point.Value()};
               impl->InvokeHandler(
@@ -1399,9 +1399,9 @@ View ApplyCommonProps(RuntimeImpl& runtime, View view, const quickjs::Value& pro
       view = std::move(view).On<FileDropEvents::Failed>(
           [impl = &runtime, function = *handler, component](
               const IoError& error,
-              const FileDropEvent& event) {
+              const ExternalDropEvent& event) {
             const auto error_value = MakeIoErrorValue(impl->Context(), error);
-            const auto point = MakeFileDropEvent(impl->Context(), event);
+            const auto point = MakeExternalDropEvent(impl->Context(), event);
             if (error_value.Succeeded() && point.Succeeded()) {
               const quickjs::Value arguments[]{error_value.Value(), point.Value()};
               impl->InvokeHandler(

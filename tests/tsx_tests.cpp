@@ -352,8 +352,8 @@ void ThemeVariants() {
       return h(Column, null,
         h(Theme, {key: "material", variant: "material"}, h(Text, null, "material")),
         h(Theme, {key: "material-dark", variant: "materialDark"}, h(Text, null, "material-dark")),
-        h(Theme, {key: "flat", variant: "flat"}, h(Text, null, "flat")),
-        h(Theme, {key: "flat-dark", variant: "flatDark"}, h(Text, null, "flat-dark")),
+        h(Theme, {key: "huxer", variant: "huxer"}, h(Text, null, "huxer")),
+        h(Theme, {key: "huxer-dark", variant: "huxerDark"}, h(Text, null, "huxer-dark")),
         h(Theme, {key: "dark-flag", dark: true}, h(Text, null, "dark-flag"))
       );
     }
@@ -364,8 +364,8 @@ void ThemeVariants() {
   RunCase("theme variants", bundle, [](testing::UiTest& ui, tsx::Runtime&) {
     Check(ui.Find(testing::UiSelector::Text("material")).Exists(), "MaterialTheme should render");
     Check(ui.Find(testing::UiSelector::Text("material-dark")).Exists(), "MaterialDarkTheme should render");
-    Check(ui.Find(testing::UiSelector::Text("flat")).Exists(), "FlatTheme should render");
-    Check(ui.Find(testing::UiSelector::Text("flat-dark")).Exists(), "FlatDarkTheme should render");
+    Check(ui.Find(testing::UiSelector::Text("huxer")).Exists(), "HuxerTheme should render");
+    Check(ui.Find(testing::UiSelector::Text("huxer-dark")).Exists(), "HuxerDarkTheme should render");
     Check(ui.Find(testing::UiSelector::Text("dark-flag")).Exists(), "dark prop should render");
   });
 }
@@ -1192,7 +1192,9 @@ void InputEvents() {
                     event.button + ":" + event.buttons);
         },
         onScroll: (event) => {
-          setStatus("scroll:" + event.deltaY);
+          setStatus("scroll:" + event.deltaY + ":" + event.kind + ":" + event.phase + ":" +
+                    event.releaseVelocity.x + "," + event.releaseVelocity.y + ":" +
+                    event.platformMomentum);
           return true;
         },
         onKeyDown: (event) => {
@@ -1225,8 +1227,27 @@ void InputEvents() {
   });
   ui.Pump();
   Check(consumed.y == 12.0F, "scroll handler should consume the requested delta");
-  Check(ui.Find(testing::UiSelector::Text("scroll:12")).Exists(),
-        "scroll event should expose deltas");
+  Check(ui.Find(testing::UiSelector::Text("scroll:12:wheel:update:0,0:false")).Exists(),
+        "wheel scroll event should expose deltas, kind, phase, velocity, and momentum");
+
+  const auto gesture_begin = ui.SendScroll({
+      .position = {30.0F, 30.0F},
+      .kind = ScrollInputKind::Gesture,
+      .phase = ScrollPhase::Begin,
+  });
+  const auto gesture_end = ui.SendScroll({
+      .position = {30.0F, 30.0F},
+      .delta_y = 6.0F,
+      .kind = ScrollInputKind::Gesture,
+      .phase = ScrollPhase::End,
+      .release_velocity = {1.0F, 24.0F},
+      .platform_momentum = true,
+  });
+  ui.Pump();
+  Check(gesture_begin.y == 0.0F && gesture_end.y == 6.0F,
+        "gesture scroll handler should consume the requested delta");
+  Check(ui.Find(testing::UiSelector::Text("scroll:6:gesture:end:1,24:true")).Exists(),
+        "gesture scroll event should expose kind, phase, releaseVelocity, and platformMomentum");
 
   ui.SendKey(KeyEvent{.type = KeyEventType::Down, .key = Key::A, .text = "a"});
   ui.Pump();

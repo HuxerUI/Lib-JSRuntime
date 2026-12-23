@@ -91,7 +91,7 @@ export interface InputModifiers {
   meta: boolean;
 }
 
-export type PointerDevice = "mouse" | "touch" | "pen";
+export type PointerDevice = "mouse" | "touch" | "pen" | "trackpad";
 export type PointerPhase = "down" | "move" | "up" | "cancel";
 export type PointerButtonName = "none" | "primary" | "secondary" | "middle" | "back" | "forward";
 
@@ -119,11 +119,18 @@ export interface HoverInputEvent {
   device: PointerDevice;
 }
 
+export type ScrollInputKind = "wheel" | "gesture" | "momentum";
+export type ScrollPhase = "begin" | "update" | "end" | "cancel";
+
 export interface ScrollInputEvent {
   x: number;
   y: number;
   deltaX: number;
   deltaY: number;
+  kind: ScrollInputKind;
+  phase: ScrollPhase;
+  releaseVelocity: { x: number; y: number };
+  platformMomentum: boolean;
   modifiers: InputModifiers;
 }
 
@@ -362,8 +369,8 @@ export type ImageSource = string | ImageSourceSpec;
 export type ThemeVariant =
   | "material"
   | "materialDark"
-  | "flat"
-  | "flatDark";
+  | "huxer"
+  | "huxerDark";
 
 export interface TextProps extends CommonProps {
   value?: TextValue;

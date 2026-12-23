@@ -1333,11 +1333,11 @@ View BuildTheme(RuntimeImpl& runtime, const quickjs::Value& props) {
     variant = Lowercase(*value);
   }
   const bool dark = BoolProperty(props, "dark").value_or(false);
-  if (variant == "flat" || variant == "flatdark") {
-    if (variant == "flatdark" || dark) {
-      return FlatDarkTheme(content);
+  if (variant == "huxer" || variant == "huxerdark") {
+    if (variant == "huxerdark" || dark) {
+      return HuxerDarkTheme(content);
     }
-    return FlatTheme(content);
+    return HuxerTheme(content);
   }
   if (variant == "materialdark" || dark) {
     return MaterialDarkTheme(content);

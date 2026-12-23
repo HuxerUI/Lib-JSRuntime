@@ -72,7 +72,7 @@ huxerui::tsx::Runtime runtime(huxerui::tsx::RuntimeOptions{
 Every host element accepts a `semantics` object (role, label, hint, state flags, identifier) and
 `fileDrop` (`true` or filter options) with `onFileDrop`/enter/move/exit/failed callbacks.
 
-`Theme` selects `material`, `materialDark`, `flat`, or `flatDark` with `variant` (or `dark`).
+`Theme` selects `material`, `materialDark`, `huxer`, or `huxerDark` with `variant` (or `dark`).
 Text/button/navigation labels accept `{ resource: "domain:key" }`; image `src` accepts a local
 path, `{ file }`, or `{ resource }`. Packaged strings resolve in the mounted `Locale`.
 

@@ -275,7 +275,7 @@ preview 可接受，但不适合无界的生产热更新服务。
 | 标签 | C++ view | 主要 props |
 | --- | --- | --- |
 | `Column`, `Row`, `Flow`, `Stack` | 同名布局 | children 加共享修饰符 |
-| `Theme` | `MaterialTheme` / `MaterialDarkTheme` / `FlatTheme` / `FlatDarkTheme` | `variant`（`material`、`materialDark`、`flat`、`flatDark`）或 `dark`；包裹一个 child（多个 child 会变成 `Column`） |
+| `Theme` | `MaterialTheme` / `MaterialDarkTheme` / `HuxerTheme` / `HuxerDarkTheme` | `variant`（`material`、`materialDark`、`huxer`、`huxerDark`）或 `dark`；包裹一个 child（多个 child 会变成 `Column`） |
 | `Text` | `Text` | `value`（字符串或 `{ resource: "domain:key" }`）, `role`, `fontSize`, `fontWeight`, `fontFamily`, `italic`, `color`, `decoration`, `textAlign` |
 | `Button` | `Button` | `label`（字符串或 `{ resource }`）或文本 children；`onClick` |
 | `IconButton` | `IconButton` | `src`（本地文件或 `{ resource }`）, `label` |

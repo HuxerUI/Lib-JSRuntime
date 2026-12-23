@@ -281,7 +281,7 @@ for a dev preview but not for an unbounded production hot-update service.
 | Tag | C++ view | Notable props |
 | --- | --- | --- |
 | `Column`, `Row`, `Flow`, `Stack` | same layout | children plus shared modifiers |
-| `Theme` | `MaterialTheme` / `MaterialDarkTheme` / `FlatTheme` / `FlatDarkTheme` | `variant` (`material`, `materialDark`, `flat`, `flatDark`) or `dark`; wraps one child (multiple children become a `Column`) |
+| `Theme` | `MaterialTheme` / `MaterialDarkTheme` / `HuxerTheme` / `HuxerDarkTheme` | `variant` (`material`, `materialDark`, `huxer`, `huxerDark`) or `dark`; wraps one child (multiple children become a `Column`) |
 | `Text` | `Text` | `value` (string or `{ resource: "domain:key" }`), `role`, `fontSize`, `fontWeight`, `fontFamily`, `italic`, `color`, `decoration`, `textAlign` |
 | `Button` | `Button` | `label` (string or `{ resource }`), or text children; `onClick` |
 | `IconButton` | `IconButton` | `src` (local file or `{ resource }`), `label` |
