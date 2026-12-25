@@ -1152,7 +1152,7 @@ View ApplyCommonProps(RuntimeImpl& runtime, View view, const quickjs::Value& pro
   }
   if (const auto value = Property(props, "border")) {
     if (const auto color = ToColor(*value)) {
-      view = AddModifier(std::move(view), Border{.color = *color, .width = 1.0F});
+      view = AddModifier(std::move(view), Border(*color, 1.0F));
     } else if (value->IsObject()) {
       Color color = Color::Rgb(120, 120, 130);
       float width = 1.0F;
@@ -1164,7 +1164,7 @@ View ApplyCommonProps(RuntimeImpl& runtime, View view, const quickjs::Value& pro
       if (const auto number = MemberNumber(*value, "width")) {
         width = static_cast<float>(*number);
       }
-      view = AddModifier(std::move(view), Border{.color = color, .width = width});
+      view = AddModifier(std::move(view), Border(color, width));
     }
   }
   if (const auto value = Property(props, "cornerRadius")) {
