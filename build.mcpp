@@ -80,5 +80,5 @@ int main() {
     mcpp::rerun_if_changed(runtime_js.string().c_str());
     mcpp::include_dir(gen_dir.string().c_str());
 
-    return huxerui::rules::configure({}) ? 0 : 1;
+    return huxerui::rules::configure() ? 0 : 1;
 }
